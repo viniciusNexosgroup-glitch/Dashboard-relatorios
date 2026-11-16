@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getDateRange, formatDate } from '@/lib/utils'
+import { getDateRange, formatPeriodDate } from '@/lib/utils'
 import { generateReportPDF } from '@/lib/pdf-generator'
 import { reportGenerateSchema, parseJson } from '@/lib/validators'
 import { buildReportData } from '@/lib/report-builder'
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     data: {
       clientId,
       userId: (session.user as any).id,
-      title: `Relatório ${reportData.client.company} - ${formatDate(start)} a ${formatDate(end)}`,
+      title: `Relatório ${reportData.client.company} - ${formatPeriodDate(start)} a ${formatPeriodDate(end)}`,
       periodStart: start,
       periodEnd: end,
       status: 'READY',

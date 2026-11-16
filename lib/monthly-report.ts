@@ -1,7 +1,7 @@
 import { prisma } from './prisma'
 import { generateReportPDF } from './pdf-generator'
 import { sendDocumentMessage } from './evolution-api'
-import { formatDate, getDateRange } from './utils'
+import { formatPeriodDate, getDateRange } from './utils'
 import { buildReportData } from './report-builder'
 
 // Envio dos relatórios automáticos para os clientes elegíveis:
@@ -56,7 +56,7 @@ async function sendScheduledReports(kind: ReportKind): Promise<SendResult> {
   const cfg = KIND_CONFIG[kind]
   const tag = `[${kind}-report]`
   const { start, end } = getDateRange(cfg.range)
-  const periodLabel = `${formatDate(start)} a ${formatDate(end)}`
+  const periodLabel = `${formatPeriodDate(start)} a ${formatPeriodDate(end)}`
 
   const clients = await prisma.client.findMany({
     where: { active: true },
@@ -109,8 +109,8 @@ async function sendScheduledReports(kind: ReportKind): Promise<SendResult> {
       const reportData = await buildReportData({ clientId: client.id, start, end })
       const pdfBuffer = await generateReportPDF(reportData)
 
-      const filename = `relatorio-mensal-${client.company.replace(/\s/g, '-')}.pdf`
-      const caption = `📊 *Relatório Mensal – ${client.company}*\n📅 ${periodLabel}\n\nOlá! Segue o relatório de performance do mês anterior. Qualquer dúvida, estou à disposição.`
+      const filename = `relatorio-${cfg.slug}-${client.company.replace(/\s/g, '-')}.pdf`
+      const caption = `📊 *Relatório ${cfg.label} – ${client.company}*\n📅 ${periodLabel}\n\nOlá! ${cfg.intro} Qualquer dúvida, estou à disposição.`
 
       await sendDocumentMessage(client.whatsappGroup, pdfBuffer.toString('base64'), filename, caption)
 

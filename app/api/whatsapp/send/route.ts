@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getDateRange, formatDate } from '@/lib/utils'
+import { getDateRange, formatPeriodDate } from '@/lib/utils'
 import { generateReportPDF } from '@/lib/pdf-generator'
 import { sendDocumentMessage } from '@/lib/evolution-api'
 import { whatsappSendSchema, parseJson } from '@/lib/validators'
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   const pdfBuffer = await generateReportPDF(reportData)
 
   const base64 = pdfBuffer.toString('base64')
-  const periodLabel = `${formatDate(start)} a ${formatDate(end)}`
+  const periodLabel = `${formatPeriodDate(start)} a ${formatPeriodDate(end)}`
   const filename = `relatorio-${client.company.replace(/\s/g, '-')}.pdf`
   const caption = `📊 *Relatório de Performance – ${client.company}*\n📅 Período: ${periodLabel}\n\nOlá! Segue o relatório de performance referente ao período selecionado. Qualquer dúvida, estou à disposição.`
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { formatCurrency, formatNumber, formatPercent, formatDate } from '@/lib/utils'
+import { formatCurrency, formatNumber, formatPercent, formatPeriodDate } from '@/lib/utils'
 import {
   DollarSign, MessageSquare, Eye, Users, MousePointerClick, BarChart3,
   Wallet, Calendar, Infinity as InfinityIcon, RefreshCw, Image as ImageIcon,
@@ -290,7 +290,7 @@ export function SharedDashboard({ token, companyName, contactName, initialPeriod
 
   const topAds = (data.ads || []).filter((ad) => ad.platform === 'META').slice(0, 6)
 
-  const periodLabel = `${formatDate(data.period.start)} - ${formatDate(data.period.end)}`
+  const periodLabel = `${formatPeriodDate(data.period.start)} - ${formatPeriodDate(data.period.end)}`
 
   const SectionTitle = ({ platform, children }: { platform: 'meta' | 'google'; children: React.ReactNode }) => (
     <div className="flex items-center gap-2 mb-4">

@@ -9,7 +9,7 @@ import {
   Font,
   renderToBuffer,
 } from '@react-pdf/renderer'
-import { formatCurrency, formatNumber, formatPercent, formatDate } from './utils'
+import { formatCurrency, formatNumber, formatPercent, formatDate, formatPeriodDate } from './utils'
 import { GOOGLE_CHANNEL_LABEL } from './google-channel'
 
 const styles = StyleSheet.create({
@@ -185,7 +185,7 @@ export async function generateReportPDF(data: ReportData): Promise<Buffer> {
           { style: { alignItems: 'flex-end' } },
           React.createElement(Text, { style: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: '#1e293b' } }, data.client.company),
           React.createElement(Text, { style: { fontSize: 9, color: '#64748b', marginTop: 2 } }, data.client.name),
-          React.createElement(Text, { style: { fontSize: 9, color: '#94a3b8', marginTop: 4 } }, `${formatDate(data.period.start)} a ${formatDate(data.period.end)}`)
+          React.createElement(Text, { style: { fontSize: 9, color: '#94a3b8', marginTop: 4 } }, `${formatPeriodDate(data.period.start)} a ${formatPeriodDate(data.period.end)}`)
         )
       ),
 

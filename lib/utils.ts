@@ -26,6 +26,15 @@ export function formatDate(date: Date | string): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: SP_TZ }).format(new Date(date))
 }
 
+// Datas de período (getDateRange/getCustomDateRange): o início vem ancorado em meia-noite
+// UTC do dia (ver spMidnight) e no fuso SP viraria o dia anterior (01/11 → "31/10").
+// Fronteira exata de meia-noite UTC é formatada em UTC; o resto (ex: fim = agora) em SP.
+export function formatPeriodDate(date: Date | string): string {
+  const d = new Date(date)
+  const utcMidnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: utcMidnight ? 'UTC' : SP_TZ }).format(d)
+}
+
 // Returns Y/M/D as seen in São Paulo timezone (so "today" matches what the user sees)
 export function getSPDateParts(date: Date = new Date()): { y: number; m: number; d: number } {
   const parts = new Intl.DateTimeFormat('en-CA', {
