@@ -5,8 +5,9 @@ import { formatCurrency, formatNumber, formatPercent, formatPeriodDate } from '@
 import {
   DollarSign, MessageSquare, Eye, Users, MousePointerClick, BarChart3,
   Wallet, Calendar, Infinity as InfinityIcon, RefreshCw, Image as ImageIcon,
-  ChevronRight, ChevronLeft, Target, ShoppingCart,
+  ChevronRight, ChevronLeft, Target, ShoppingCart, Play,
 } from 'lucide-react'
+import { AdPreviewModal, AdThumb } from '@/components/shared/AdPreview'
 import { GoogleIcon } from '@/components/icons/GoogleIcon'
 import { GOOGLE_CHANNEL_LABEL, GOOGLE_CHANNEL_CLASS_DARK } from '@/lib/google-channel'
 
@@ -95,6 +96,7 @@ export function SharedDashboard({ token, companyName, contactName, initialPeriod
   const [loading, setLoading] = useState(false)
   const [showPeriods, setShowPeriods] = useState(false)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [previewAd, setPreviewAd] = useState<{ id: string; name: string } | null>(null)
 
   function toggle(id: string) {
     setExpanded((prev) => {
@@ -456,14 +458,18 @@ export function SharedDashboard({ token, companyName, contactName, initialPeriod
                                 <span className="w-4 shrink-0" />
                               )}
                               {kind === 'ad' && (
-                                node.thumbnailUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img src={node.thumbnailUrl} alt="" className="w-7 h-7 rounded object-cover bg-slate-800 shrink-0" />
-                                ) : (
-                                  <span className="w-7 h-7 rounded bg-slate-800 shrink-0 inline-flex items-center justify-center"><ImageIcon className="w-3.5 h-3.5 text-slate-600" /></span>
-                                )
+                                <AdThumb token={token} adId={node.id} name={node.name} size="sm" onOpen={() => setPreviewAd({ id: node.id, name: node.name })} />
                               )}
                               <span className={`truncate ${level === 0 ? 'text-slate-100 font-medium' : 'text-slate-300'}`}>{node.name}</span>
+                              {kind === 'ad' && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setPreviewAd({ id: node.id, name: node.name }) }}
+                                  className="shrink-0 inline-flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 px-1.5 py-0.5 rounded hover:bg-blue-500/10"
+                                >
+                                  <Play className="w-3 h-3" /> Ver anúncio
+                                </button>
+                              )}
                             </div>
                           </td>
                           <td className="px-3 py-3">{statusBadge(node.status)}</td>
@@ -506,17 +512,25 @@ export function SharedDashboard({ token, companyName, contactName, initialPeriod
                   {topAds.map((ad, i) => (
                     <div key={i} className="bg-[#111f38] border border-slate-700/50 rounded-xl overflow-hidden">
                       <div className="flex gap-3 p-4">
-                        {ad.thumbnailUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={ad.thumbnailUrl} alt={ad.name} className="w-16 h-16 rounded-lg object-cover shrink-0 bg-slate-800" />
+                        {ad.id ? (
+                          <AdThumb token={token} adId={ad.id} name={ad.name} size="lg" onOpen={() => setPreviewAd({ id: ad.id, name: ad.name })} />
                         ) : (
                           <div className="w-16 h-16 rounded-lg bg-slate-800 flex items-center justify-center shrink-0">
                             <ImageIcon className="w-5 h-5 text-slate-600" />
                           </div>
                         )}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex flex-col">
                           <p className="text-sm font-medium text-slate-100 truncate">{ad.name}</p>
                           <p className="text-[11px] text-slate-500 truncate">{ad.campaignName}</p>
+                          {ad.id && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewAd({ id: ad.id, name: ad.name })}
+                              className="mt-auto self-start inline-flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300"
+                            >
+                              <Play className="w-3.5 h-3.5" /> Ver anúncio
+                            </button>
+                          )}
                         </div>
                       </div>
                       <div className="grid grid-cols-3 border-t border-slate-800 divide-x divide-slate-800 text-center">
@@ -723,6 +737,7 @@ export function SharedDashboard({ token, companyName, contactName, initialPeriod
           Dados extraídos das plataformas de anúncios · Atualizado automaticamente
         </p>
       </div>
+      {previewAd && <AdPreviewModal key={previewAd.id} token={token} ad={previewAd} onClose={() => setPreviewAd(null)} />}
     </div>
   )
 }

@@ -231,6 +231,7 @@ export async function computeClientMetrics({ clientId, start, end }: ComputeMetr
               instagramFollows: adFollows, destinationType: campaign.destinationType,
             })
             adMap.set(ad.id, {
+              id: ad.id,
               name: ad.name,
               status: ad.status,
               thumbnailUrl: ad.thumbnailUrl || null,
