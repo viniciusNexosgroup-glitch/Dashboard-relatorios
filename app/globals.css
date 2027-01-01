@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
+/* Tema do painel: paleta "brand" (dourado) e "ink" (neutro quente), fonte Inter.
+   Valores extraídos do painel de referência (painel.fabielpaz.com.br). */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #fbf7ec;
+  --color-brand-100: #f5ebd2;
+  --color-brand-200: #ecd9a9;
+  --color-brand-300: #dcbf79;
+  --color-brand-400: #c5a059;
+  --color-brand-500: #b08a43;
+  --color-brand-600: #967230;
+  --color-brand-700: #7a5b22;
+  --color-brand-800: #614819;
+  --color-brand-900: #4f3a15;
+  --color-brand-950: #2d2009;
+
+  --color-ink-50: #f7f7f6;
+  --color-ink-100: #edecea;
+  --color-ink-200: #d8d6d2;
+  --color-ink-300: #c0beb8;
+  --color-ink-400: #9b988f;
+  --color-ink-500: #757269;
+  --color-ink-600: #565249;
+  --color-ink-700: #3d3a34;
+  --color-ink-800: #292620;
+  --color-ink-900: #161513;
+  --color-ink-950: #0b0b0c;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #f6f7f8;
+  --foreground: #161513;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

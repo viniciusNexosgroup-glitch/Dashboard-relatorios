@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
-import { Loader2, Plus, Check, RotateCcw, Trash2, CalendarClock } from 'lucide-react'
+import { Loader2, Plus, Check, RotateCcw, Trash2, CalendarClock, CheckCircle2 } from 'lucide-react'
 
 interface Task {
   id: string
@@ -86,27 +86,27 @@ export function TasksView() {
 
   return (
     <div className="p-6">
-      <div className="flex items-center justify-between mb-1">
-        <h1 className="text-2xl font-bold text-slate-900">Tarefas</h1>
-        <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+      <div className="flex items-center justify-between mb-0.5">
+        <h1 className="text-2xl font-bold text-gray-900">Tarefas</h1>
+        <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">
           <Plus className="w-4 h-4" /> Nova tarefa
         </button>
       </div>
-      <p className="text-slate-500 text-sm mb-5">Marque o que a equipe combinou e quando.</p>
+      <p className="text-gray-500 text-sm mb-5">Marque o que a equipe combinou e quando. O que passou do prazo fica em destaque.</p>
 
       {showForm && <TaskForm people={people} clients={clients} onDone={() => { setShowForm(false); load() }} />}
 
       <div className="flex flex-wrap items-center gap-3 my-4">
-        <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
+        <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           <TabBtn label={`Pendentes (${buckets.pending.length})`} active={tab === 'pending'} onClick={() => setTab('pending')} />
           <TabBtn label={`Atrasadas (${buckets.overdue.length})`} active={tab === 'overdue'} onClick={() => setTab('overdue')} danger />
           <TabBtn label={`Concluídas (${buckets.done.length})`} active={tab === 'done'} onClick={() => setTab('done')} />
         </div>
-        <select value={personFilter} onChange={(e) => setPersonFilter(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm">
+        <select value={personFilter} onChange={(e) => setPersonFilter(e.target.value)} className="px-3 py-2 rounded-lg border border-gray-200 text-sm">
           <option value="all">Todos os responsáveis</option>
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm">
+        <select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} className="px-3 py-2 rounded-lg border border-gray-200 text-sm">
           <option value="all">Todos os clientes</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -115,29 +115,32 @@ export function TasksView() {
       {error && <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
+        <div className="flex items-center justify-center py-20 text-gray-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
       ) : current.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">Nenhuma tarefa {tab === 'done' ? 'concluída' : tab === 'overdue' ? 'atrasada' : 'pendente'}.</div>
+        <div className="max-w-3xl rounded-xl border border-gray-200 bg-white py-16 flex flex-col items-center justify-center gap-2 text-gray-400 text-sm">
+          <CheckCircle2 className="w-6 h-6 text-green-500" />
+          Nenhuma tarefa {tab === 'done' ? 'concluída' : tab === 'overdue' ? 'atrasada' : 'pendente'}.
+        </div>
       ) : (
         <div className="space-y-2 max-w-3xl">
           {current.map((t) => (
-            <div key={t.id} className="bg-white rounded-lg border border-slate-200 p-3 flex items-start gap-3">
+            <div key={t.id} className="bg-white rounded-xl border border-gray-200 p-3 flex items-start gap-3">
               <button
                 onClick={() => act(t.id, t.status === 'RESOLVED' ? 'reopen' : 'done')}
                 disabled={busy}
-                className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${t.status === 'RESOLVED' ? 'bg-green-500 border-green-500 text-white' : 'border-slate-300 hover:border-green-500'}`}
+                className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${t.status === 'RESOLVED' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 hover:border-green-500'}`}
                 title={t.status === 'RESOLVED' ? 'Reabrir' : 'Concluir'}
               >
                 {t.status === 'RESOLVED' ? <Check className="w-3.5 h-3.5" /> : null}
               </button>
               <div className="min-w-0 flex-1">
-                <p className={`text-sm font-medium ${t.status === 'RESOLVED' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{t.title}</p>
-                {t.description && <p className="text-sm text-slate-500 mt-0.5 whitespace-pre-wrap">{t.description}</p>}
-                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-500">
+                <p className={`text-sm font-medium ${t.status === 'RESOLVED' ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{t.title}</p>
+                {t.description && <p className="text-sm text-gray-500 mt-0.5 whitespace-pre-wrap">{t.description}</p>}
+                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-gray-500">
                   {t.client && <span>{t.client.name}</span>}
                   {t.assignee && <span>→ {t.assignee.name}</span>}
                   {t.dueDate && (
-                    <span className={`inline-flex items-center gap-1 ${isOverdue(t) ? 'text-red-600 font-medium' : 'text-slate-400'}`}>
+                    <span className={`inline-flex items-center gap-1 ${isOverdue(t) ? 'text-red-600 font-medium' : 'text-gray-400'}`}>
                       <CalendarClock className="w-3 h-3" /> {fmtDate(t.dueDate)}
                     </span>
                   )}
@@ -145,9 +148,9 @@ export function TasksView() {
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {t.status === 'RESOLVED' && (
-                  <button onClick={() => act(t.id, 'reopen')} disabled={busy} title="Reabrir" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100"><RotateCcw className="w-4 h-4" /></button>
+                  <button onClick={() => act(t.id, 'reopen')} disabled={busy} title="Reabrir" className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100"><RotateCcw className="w-4 h-4" /></button>
                 )}
-                <button onClick={() => del(t.id)} disabled={busy} title="Excluir" className="p-1.5 rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => del(t.id)} disabled={busy} title="Excluir" className="p-1.5 rounded-md text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
           ))}
@@ -159,7 +162,7 @@ export function TasksView() {
 
 function TabBtn({ label, active, onClick, danger }: { label: string; active: boolean; onClick: () => void; danger?: boolean }) {
   return (
-    <button onClick={onClick} className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${active ? 'bg-white shadow text-slate-900' : `${danger ? 'text-red-500' : 'text-slate-500'} hover:text-slate-700`}`}>
+    <button onClick={onClick} className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${active ? 'bg-ink-950 text-white shadow' : `${danger ? 'text-red-500' : 'text-gray-500'} hover:text-gray-700`}`}>
       {label}
     </button>
   )
@@ -192,23 +195,23 @@ function TaskForm({ people, clients, onDone }: { people: Person[]; clients: Clie
   }
 
   return (
-    <div className="bg-white rounded-lg border border-indigo-200 p-4 space-y-2 max-w-3xl">
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="O que precisa ser feito?" className="w-full px-3 py-2 rounded-md border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detalhes (opcional)" rows={2} className="w-full px-3 py-2 rounded-md border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    <div className="bg-white rounded-xl border border-brand-200 p-4 space-y-2 max-w-3xl">
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="O que precisa ser feito?" className="w-full px-3 py-2 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detalhes (opcional)" rows={2} className="w-full px-3 py-2 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
       <div className="flex flex-wrap gap-2">
-        <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className="px-2 py-2 rounded-md border border-slate-200 text-sm">
+        <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className="px-2 py-2 rounded-md border border-gray-200 text-sm">
           <option value="">Sem responsável</option>
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <select value={clientId} onChange={(e) => setClientId(e.target.value)} className="px-2 py-2 rounded-md border border-slate-200 text-sm">
+        <select value={clientId} onChange={(e) => setClientId(e.target.value)} className="px-2 py-2 rounded-md border border-gray-200 text-sm">
           <option value="">Sem cliente</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="px-2 py-2 rounded-md border border-slate-200 text-sm" />
+        <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="px-2 py-2 rounded-md border border-gray-200 text-sm" />
       </div>
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex justify-end">
-        <button onClick={submit} disabled={saving} className="inline-flex items-center gap-1 px-3 py-2 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+        <button onClick={submit} disabled={saving} className="inline-flex items-center gap-1 px-3 py-2 rounded-md bg-brand-600 text-white text-sm hover:bg-brand-700">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Criar tarefa
         </button>
       </div>

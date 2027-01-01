@@ -30,19 +30,22 @@ export const STATUS_ORDER: ClientStatus[] = [
   'ENCERRADO',
 ]
 
-// Cor do badge de status (texto / fundo / borda)
+// Cor do badge/select de status (fundo sólido + texto escuro) — mapa idêntico ao painel de referência.
 export const STATUS_COLORS: Record<ClientStatus, string> = {
-  URGENTE: 'text-red-700 bg-red-50 border-red-200',
-  RISCO: 'text-red-700 bg-red-50 border-red-200',
-  SEM_SALDO: 'text-orange-700 bg-orange-50 border-orange-200',
-  PEDIU_P_SAIR: 'text-rose-700 bg-rose-50 border-rose-200',
-  ALERTA: 'text-amber-700 bg-amber-50 border-amber-200',
-  REDUZIR_VERBA: 'text-amber-700 bg-amber-50 border-amber-200',
-  FALTA_CRIATIVO: 'text-purple-700 bg-purple-50 border-purple-200',
-  SUBIR_VIDEO: 'text-blue-700 bg-blue-50 border-blue-200',
-  RESOLVIDO: 'text-green-700 bg-green-50 border-green-200',
-  ENCERRADO: 'text-slate-600 bg-slate-100 border-slate-200',
+  FALTA_CRIATIVO: 'bg-pink-200 text-pink-950',
+  SUBIR_VIDEO: 'bg-amber-200 text-amber-950',
+  REDUZIR_VERBA: 'bg-stone-300 text-stone-950',
+  ALERTA: 'bg-yellow-200 text-yellow-950',
+  URGENTE: 'bg-red-200 text-red-950',
+  RISCO: 'bg-red-300 text-red-950',
+  SEM_SALDO: 'bg-purple-200 text-purple-950',
+  PEDIU_P_SAIR: 'bg-orange-200 text-orange-950',
+  RESOLVIDO: 'bg-green-200 text-green-950',
+  ENCERRADO: 'bg-gray-200 text-gray-800',
 }
+
+// Cor quando o cliente ainda não tem status ("Definir status")
+export const STATUS_EMPTY_COLOR = 'bg-gray-100 text-gray-500'
 
 // Status considerados "críticos" na Central de Operações
 export const CRITICAL_STATUSES: ClientStatus[] = ['URGENTE', 'RISCO', 'SEM_SALDO', 'PEDIU_P_SAIR']
@@ -77,4 +80,29 @@ export function isValidStatus(s: unknown): s is ClientStatus {
 
 export function statusLabel(s: ClientStatus | null | undefined): string | null {
   return s ? STATUS_LABELS[s] : null
+}
+
+// ---- Saúde do cliente (dias desde a última reunião) ----
+// Regra do painel de referência: >20 dias (ou sem reunião) = Risco; 15–20 = Atenção; ≤14 = Saudável.
+export type Health = 'RISCO' | 'ATENCAO' | 'SAUDAVEL'
+
+export const HEALTH: Record<Health, { label: string; dot: string; text: string }> = {
+  RISCO: { label: 'Risco', dot: 'bg-red-500', text: 'text-red-600' },
+  ATENCAO: { label: 'Atenção', dot: 'bg-yellow-400', text: 'text-yellow-600' },
+  SAUDAVEL: { label: 'Saudável', dot: 'bg-green-500', text: 'text-green-600' },
+}
+
+export function daysSince(date: string | Date | null | undefined, now: number = Date.now()): number | null {
+  if (!date) return null
+  const t = new Date(date).getTime()
+  if (Number.isNaN(t)) return null
+  return Math.floor((now - t) / 86400000)
+}
+
+export function healthFromMeeting(lastMeeting: string | Date | null | undefined, now: number = Date.now()): Health {
+  const d = daysSince(lastMeeting, now)
+  if (d === null) return 'RISCO'
+  if (d > 20) return 'RISCO'
+  if (d > 14) return 'ATENCAO'
+  return 'SAUDAVEL'
 }
