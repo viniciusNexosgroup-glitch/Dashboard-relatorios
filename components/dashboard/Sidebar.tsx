@@ -14,14 +14,20 @@ import {
   Send,
   Share2,
   ClipboardList,
+  LayoutGrid,
+  ListChecks,
 } from 'lucide-react'
 
 const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/central', label: 'Central de Operações', icon: TrendingUp },
   { href: '/clientes', label: 'Clientes', icon: Users },
+  { href: '/squads', label: 'Clientes Squads', icon: LayoutGrid },
+  { href: '/tarefas', label: 'Tarefas', icon: ListChecks },
   { href: '/dashboards', label: 'Dashboards Clientes', icon: Share2 },
   { href: '/momento', label: 'Momento do Cliente', icon: ClipboardList },
   { href: '/saldos', label: 'Saldos', icon: Wallet },
+  { href: '/grupos', label: 'Grupos WhatsApp', icon: MessageSquare },
   { href: '/historico', label: 'Histórico WhatsApp', icon: Send },
   { href: '/relatorios', label: 'Relatórios', icon: FileText },
   { href: '/configuracoes', label: 'Configurações', icon: Settings },

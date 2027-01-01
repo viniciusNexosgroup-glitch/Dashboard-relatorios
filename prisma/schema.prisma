@@ -52,10 +52,38 @@ model Client {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
+  // ── Camada operacional (Squads / CRM) — tudo opcional, aditivo ──
+  squadId         String?
+  status          ClientStatus?
+  statusAt        DateTime?
+  category        String?            // categoria/segmento do cliente
+  adminName       String?            // gestor responsável ("admin" no painel)
+  balanceLimit    Float?             // limite de saldo para disparar alerta
+  cplTarget       Float?             // meta de custo por lead
+  budget          Float?             // orçamento mensal (numérico)
+  budgetCurrency  String?   @default("BRL")
+  budgetText      String?            // orçamento em texto livre
+  endDate         DateTime?          // fim do contrato/campanha
+  notionUrl       String?
+  driveFolderUrl  String?
+  lastMeetingAt   DateTime?
+
   adAccounts      AdAccount[]
   reports         Report[]
   whatsappSends   WhatsappSend[]
 
+  squad           Squad?                @relation(fields: [squadId], references: [id])
+  statusHistory   ClientStatusHistory[]
+  clientNotes     ClientNote[]
+  demands         Demand[]
+  tasks           Task[]
+  meetings        Meeting[]
+  documents       ClientDocument[]
+  team            ClientPerson[]
+  whatsappState   WhatsappGroupState?
+
+  @@index([squadId])
+  @@index([status])
   @@map("clients")
 }
 
@@ -276,4 +304,230 @@ model AppSettings {
   updatedAt       DateTime  @updatedAt
 
   @@map("app_settings")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Camada operacional / Squads (CRM) — inspirada no painel da agência
+// ─────────────────────────────────────────────────────────────
+
+// Status operacional do cliente (labels com acento/espaço ficam em lib/squads.ts)
+enum ClientStatus {
+  FALTA_CRIATIVO
+  SUBIR_VIDEO
+  REDUZIR_VERBA
+  ALERTA
+  URGENTE
+  RISCO
+  SEM_SALDO
+  PEDIU_P_SAIR
+  RESOLVIDO
+  ENCERRADO
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+// Ciclo de vida de anotações, demandas e tarefas
+enum ItemStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+// Time / squad da agência
+model Squad {
+  id        String   @id @default(cuid())
+  name      String
+  color     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clients   Client[]
+  people    Person[]
+
+  @@map("squads")
+}
+
+// Membro da equipe (responsável por anotações/demandas/tarefas)
+model Person {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  squadId   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  squad     Squad?         @relation(fields: [squadId], references: [id])
+  notes     ClientNote[]
+  demands   Demand[]
+  tasks     Task[]
+  clients   ClientPerson[]
+
+  @@index([squadId])
+  @@map("people")
+}
+
+// Equipe alocada em cada cliente (responsáveis)
+model ClientPerson {
+  clientId String
+  personId String
+  role     String?
+
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, personId])
+  @@map("client_people")
+}
+
+// Histórico de mudanças de status do cliente
+model ClientStatusHistory {
+  id        String       @id @default(cuid())
+  clientId  String
+  status    ClientStatus
+  changedAt DateTime     @default(now())
+  changedBy String?
+
+  client    Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, changedAt(sort: Desc)])
+  @@map("client_status_history")
+}
+
+// Anotação na ficha do cliente (não deve ser apagada — só resolvida)
+model ClientNote {
+  id             String     @id @default(cuid())
+  clientId       String
+  title          String
+  text           String
+  priority       Priority   @default(NORMAL)
+  status         ItemStatus @default(PENDING)
+  dueDate        DateTime?
+  assigneeId     String?
+  author         String?
+  startedAt      DateTime?
+  resolvedAt     DateTime?
+  resolveComment String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignee Person? @relation(fields: [assigneeId], references: [id])
+
+  @@index([clientId, status])
+  @@index([status, dueDate])
+  @@map("client_notes")
+}
+
+// Demanda de vídeo/criativo, com os arquivos enviados pela equipe
+model Demand {
+  id             String     @id @default(cuid())
+  clientId       String
+  title          String
+  text           String?
+  priority       Priority   @default(NORMAL)
+  status         ItemStatus @default(PENDING)
+  dueDate        DateTime?
+  assigneeId     String?
+  campaign       String?    // "Campanha › Conjunto" preenchido ao resolver
+  startedAt      DateTime?
+  resolvedAt     DateTime?
+  resolveComment String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  client   Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignee Person?       @relation(fields: [assigneeId], references: [id])
+  videos   DemandVideo[]
+
+  @@index([clientId, status])
+  @@map("demands")
+}
+
+model DemandVideo {
+  id        String   @id @default(cuid())
+  demandId  String
+  name      String
+  state     String?  // "pending" | "used"
+  sizeBytes Int?
+  url       String?
+  driveId   String?
+  text      String?  // observações
+  createdAt DateTime @default(now())
+
+  demand    Demand   @relation(fields: [demandId], references: [id], onDelete: Cascade)
+
+  @@index([demandId])
+  @@map("demand_videos")
+}
+
+// Tarefa da equipe (pode ou não estar ligada a um cliente)
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  clientId    String?
+  assigneeId  String?
+  status      ItemStatus @default(PENDING)
+  dueDate     DateTime?
+  doneAt      DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  client   Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignee Person?  @relation(fields: [assigneeId], references: [id])
+
+  @@index([status, dueDate])
+  @@index([assigneeId, status])
+  @@index([clientId])
+  @@map("tasks")
+}
+
+// Reunião / follow-up com o cliente
+model Meeting {
+  id        String   @id @default(cuid())
+  clientId  String
+  date      DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, date(sort: Desc)])
+  @@map("meetings")
+}
+
+// Documento/arquivo ligado ao cliente (Drive, briefing, etc.)
+model ClientDocument {
+  id        String   @id @default(cuid())
+  clientId  String
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("client_documents")
+}
+
+// Estado do grupo de WhatsApp (monitor "cliente sem responder")
+model WhatsappGroupState {
+  id                  String    @id @default(cuid())
+  clientId            String    @unique
+  lastClientMessageAt DateTime?
+  lastAgentMessageAt  DateTime?
+  waitingSince        DateTime? // desde quando o cliente está sem resposta
+  alertSilencedUntil  DateTime? // "retirar o alerta" até tal data
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  client              Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_group_states")
 }

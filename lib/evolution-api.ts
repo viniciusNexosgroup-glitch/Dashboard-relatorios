@@ -55,6 +55,25 @@ export async function fetchGroups(): Promise<{ id: string; name: string }[]> {
   }
 }
 
+// Registra o webhook da instância para receber eventos de mensagens (Evolution API v2).
+// events: MESSAGES_UPSERT cobre mensagens recebidas e enviadas (com key.fromMe).
+export async function setWebhook(url: string, events: string[] = ['MESSAGES_UPSERT']): Promise<void> {
+  await api(15000).post(`/webhook/set/${instance}`, {
+    webhook: { enabled: true, url, webhookByEvents: false, webhookBase64: false, events },
+  })
+}
+
+// Lê a configuração atual do webhook (para conferir se está ligado).
+export async function getWebhook(): Promise<{ enabled?: boolean; url?: string; events?: string[] } | null> {
+  try {
+    const res = await api(15000).get(`/webhook/find/${instance}`)
+    const w = res.data?.webhook ?? res.data ?? null
+    return w ? { enabled: w.enabled, url: w.url, events: w.events } : null
+  } catch {
+    return null
+  }
+}
+
 export async function getInstanceStatus(): Promise<{
   connected: boolean
   state: string
